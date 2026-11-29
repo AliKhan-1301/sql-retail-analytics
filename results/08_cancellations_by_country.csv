@@ -1,0 +1,12 @@
+country,sold_value,cancelled_value,cancelled_invoices,cancelled_pct_of_sold
+Spain,97766.75,12955.19,24,13.3
+Denmark,67422.69,4067.1,8,6.0
+France,311090.29,17659.09,111,5.7
+United Kingdom,16801004.62,632076.84,6594,3.8
+EIRE,623414.16,20297.55,146,3.3
+Germany,383289.0,8715.49,282,2.3
+Sweden,86319.14,1973.97,15,2.3
+Switzerland,94024.59,1106.53,26,1.2
+Australia,167800.01,1517.86,19,0.9
+Belgium,56993.17,394.28,29,0.7
+Netherlands,549773.41,3677.98,11,0.7
