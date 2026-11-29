@@ -15,7 +15,11 @@ import pandas as pd
 DB = Path("data/retail.db")
 OUT = Path("results")
 CHARTS = OUT / "charts"
-ORANGE, BLUE, GREY = "#d9480f", "#1c7ed6", "#868e96"
+# Ali Khan's "ink and signal" palette (as on alikhan-1301.github.io)
+PAPER, INK, MUTED, LINE = "#f7f6f2", "#121212", "#66655f", "#dcdad2"
+ORANGE, BLUE, GREY = "#ff4f00", INK, "#b3b0a6"  # signal for the series that matters, ink for the comparison, dot grey for the rest
+SIGNAL_MAP = matplotlib.colors.LinearSegmentedColormap.from_list("signal", [PAPER, ORANGE])
+INK_MAP = matplotlib.colors.LinearSegmentedColormap.from_list("ink", [PAPER, INK])
 
 
 def header(sql, key):
@@ -51,7 +55,8 @@ def check(con, r):
 
 def charts(r):
     CHARTS.mkdir(parents=True, exist_ok=True)
-    plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "font.size": 10})
+    plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "font.size": 10, "figure.facecolor": PAPER, "axes.facecolor": PAPER,
+                         "savefig.facecolor": PAPER, "text.color": INK, "axes.labelcolor": MUTED, "xtick.color": MUTED, "ytick.color": MUTED, "axes.edgecolor": LINE})
 
     m = r["01_monthly_revenue_growth"]["df"]
     m = m[m.is_partial_month == 0]
@@ -65,7 +70,7 @@ def charts(r):
     c = r["03_cohort_retention"]["df"].pivot(index="cohort", columns="months_since", values="retention_pct")
     c = c.drop(columns=0).iloc[:13]
     fig, ax = plt.subplots(figsize=(10, 5.5))
-    im = ax.imshow(c.values, cmap="Blues", vmin=0, vmax=40, aspect="auto")
+    im = ax.imshow(c.values, cmap=SIGNAL_MAP, vmin=0, vmax=40, aspect="auto")
     ax.set_xticks(range(len(c.columns)), c.columns); ax.set_yticks(range(len(c.index)), c.index)
     for i in range(c.shape[0]):
         for j in range(c.shape[1]):
@@ -88,7 +93,7 @@ def charts(r):
     h = r["10_weekday_hour"]["df"].set_index("hour")[["mon", "tue", "wed", "thu", "fri", "sat", "sun"]]
     h = h[h.sum(axis=1) > 0]
     fig, ax = plt.subplots(figsize=(7, 5))
-    ax.imshow(h.values, cmap="Oranges", aspect="auto")
+    ax.imshow(h.values, cmap=INK_MAP, aspect="auto")
     ax.set_xticks(range(7), h.columns.str.title()); ax.set_yticks(range(len(h)), [f"{x:02d}:00" for x in h.index])
     ax.set_title("Orders by weekday and hour", loc="left")
     fig.tight_layout(); fig.savefig(CHARTS / "weekday_hour.png", dpi=150); plt.close(fig)
